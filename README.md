@@ -1,6 +1,6 @@
 = SkyMist -- General information =
 
-Copyright (C) SkyMist Gaming 2011-2015.
+Copyright (C) SkyMist Gaming 2011-2026.
 
 - SkyMist Gaming is a MMORPG framework, written in C++.
 - It is derived from works made by MaNGOS, TrinityCore, SkyFire and others, on which we based our own.
