@@ -39,12 +39,14 @@ static DH *get_dh512(void)
   DH *dh;
   if ((dh=DH_new()))
   {
-    dh->p=BN_bin2bn(dh512_p,sizeof(dh512_p),NULL);
-    dh->g=BN_bin2bn(dh512_g,sizeof(dh512_g),NULL);
-    if (! dh->p || ! dh->g)
+    BIGNUM *p = BN_bin2bn(dh512_p, sizeof(dh512_p), NULL);
+    BIGNUM *g = BN_bin2bn(dh512_g, sizeof(dh512_g), NULL);
+    if (!p || !g || !DH_set0_pqg(dh, p, NULL, g))
     {
+      BN_free(p);
+      BN_free(g);
       DH_free(dh);
-      dh=0;
+      dh = 0;
     }
   }
   return(dh);

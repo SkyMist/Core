@@ -99,6 +99,9 @@ typedef volatile LONG my_pthread_once_t;
   FILETIME ft;
   __int64 i64;
  };
+#if defined(_MSC_VER) && _MSC_VER >= 1900
+#define timespec my_timespec
+#endif
 struct timespec {
   union ft64 tv;
   /* The max timeout value in millisecond for pthread_cond_timedwait */

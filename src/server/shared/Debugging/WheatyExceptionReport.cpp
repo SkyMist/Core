@@ -5,11 +5,13 @@
 //==========================================
 #if PLATFORM == PLATFORM_WINDOWS
 #define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #pragma warning(disable:4996)
 #pragma warning(disable:4312)
 #pragma warning(disable:4311)
 #include <windows.h>
 #include <tlhelp32.h>
+#include <algorithm>
 #include <stdio.h>
 #include <tchar.h>
 #define _NO_CVCONST_H
@@ -433,7 +435,7 @@ PEXCEPTION_POINTERS pExceptionInfo)
     GetLocalTime(&systime);
 
     // Start out with a banner
-    _tprintf(_T("Revision: %s\r\n"), _FULLVERSION);
+    _tprintf(_T("Revision: " _FULLVERSION "\r\n"));
     _tprintf(_T("Date %u:%u:%u. Time %u:%u \r\n"), systime.wDay, systime.wMonth, systime.wYear, systime.wHour, systime.wMinute);
     PEXCEPTION_RECORD pExceptionRecord = pExceptionInfo->ExceptionRecord;
 
@@ -450,7 +452,7 @@ PEXCEPTION_POINTERS pExceptionInfo)
     DWORD_PTR offset;
     GetLogicalAddress(pExceptionRecord->ExceptionAddress,
         szFaultingModule,
-        sizeof(szFaultingModule),
+        countof(szFaultingModule),
         section, offset);
 
 #ifdef _M_IX86
@@ -487,9 +489,9 @@ PEXCEPTION_POINTERS pExceptionInfo)
     _tprintf(_T("RAX:%016I64X\r\nRBX:%016I64X\r\nRCX:%016I64X\r\nRDX:%016I64X\r\nRSI:%016I64X\r\nRDI:%016I64X\r\n")
         _T("R8: %016I64X\r\nR9: %016I64X\r\nR10:%016I64X\r\nR11:%016I64X\r\nR12:%016I64X\r\nR13:%016I64X\r\nR14:%016I64X\r\nR15:%016I64X\r\n")
         , pCtx->Rax, pCtx->Rbx, pCtx->Rcx, pCtx->Rdx,
-        pCtx->Rsi, pCtx->Rdi, pCtx->R9, pCtx->R10, pCtx->R11, pCtx->R12, pCtx->R13, pCtx->R14, pCtx->R15);
+        pCtx->Rsi, pCtx->Rdi, pCtx->R8, pCtx->R9, pCtx->R10, pCtx->R11, pCtx->R12, pCtx->R13, pCtx->R14, pCtx->R15);
     _tprintf(_T("CS:RIP:%04X:%016I64X\r\n"), pCtx->SegCs, pCtx->Rip);
-    _tprintf(_T("SS:RSP:%04X:%016X  RBP:%08X\r\n"),
+    _tprintf(_T("SS:RSP:%04X:%016I64X  RBP:%016I64X\r\n"),
         pCtx->SegSs, pCtx->Rsp, pCtx->Rbp);
     _tprintf(_T("DS:%04X  ES:%04X  FS:%04X  GS:%04X\r\n"),
         pCtx->SegDs, pCtx->SegEs, pCtx->SegFs, pCtx->SegGs);
@@ -778,7 +780,7 @@ PVOID         UserContext)
 
     __try
     {
-        if (FormatSymbolValue(pSymInfo, (STACKFRAME*)UserContext,
+        if (FormatSymbolValue(pSymInfo, (STACKFRAME64*)UserContext,
             szBuffer, sizeof(szBuffer)))
             _tprintf(_T("\t%s\r\n"), szBuffer);
     }
@@ -797,9 +799,9 @@ PVOID         UserContext)
 //////////////////////////////////////////////////////////////////////////////
 bool WheatyExceptionReport::FormatSymbolValue(
 PSYMBOL_INFO pSym,
-STACKFRAME * sf,
+STACKFRAME64* sf,
 char * pszBuffer,
-unsigned /*cbBuffer*/)
+unsigned cbBuffer)
 {
     char * pszCurrBuffer = pszBuffer;
 
@@ -852,7 +854,7 @@ unsigned /*cbBuffer*/)
         pszCurrBuffer += sprintf(pszCurrBuffer, "\'%s\'", pSym->Name);
 
         pszCurrBuffer = FormatOutputValue(pszCurrBuffer, basicType, pSym->Size,
-            (PVOID)pVariable);
+            (PVOID)pVariable, cbBuffer - (pszCurrBuffer - pszBuffer));
     }
 
     return true;
@@ -959,7 +961,7 @@ char* /*Name*/)
             //          pszCurrBuffer += sprintf(pszCurrBuffer, "\'%s\'", Name);
 
             pszCurrBuffer = FormatOutputValue(pszCurrBuffer, basicType,
-                length, (PVOID)dwFinalOffset);
+                length, (PVOID)dwFinalOffset, 1024);
 
             pszCurrBuffer += sprintf(pszCurrBuffer, "\r\n");
         }
@@ -972,7 +974,8 @@ char* /*Name*/)
 char * WheatyExceptionReport::FormatOutputValue(char * pszCurrBuffer,
 BasicType basicType,
 DWORD64 length,
-PVOID pAddress)
+PVOID pAddress,
+size_t /*cbBuffer*/)
 {
     // Format appropriately (assuming it's a 1, 2, or 4 bytes (!!!)
     if (length == 1)
@@ -990,7 +993,7 @@ PVOID pAddress)
             if (!IsBadStringPtr(*(PSTR*)pAddress, 32))
             {
                 pszCurrBuffer += sprintf(pszCurrBuffer, " = \"%.31s\"",
-                    *(PSTR)pAddress);
+                    *(PSTR*)pAddress);
             }
             else
                 pszCurrBuffer += sprintf(pszCurrBuffer, " = %X",
@@ -1004,7 +1007,7 @@ PVOID pAddress)
         if (basicType == btFloat)
         {
             pszCurrBuffer += sprintf(pszCurrBuffer, " = %lf",
-                *(double *)pAddress);
+                *(double*)pAddress);
         }
         else
             pszCurrBuffer += sprintf(pszCurrBuffer, " = %I64X",

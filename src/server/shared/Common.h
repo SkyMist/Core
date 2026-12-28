@@ -108,7 +108,10 @@
 
 #include <float.h>
 
+#if defined(_MSC_VER) && _MSC_VER < 1900
 #define snprintf _snprintf
+#endif
+
 #define atoll _atoi64
 #define vsnprintf _vsnprintf
 #define finite(X) _finite(X)

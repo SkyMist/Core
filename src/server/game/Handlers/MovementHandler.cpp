@@ -207,8 +207,12 @@ void WorldSession::HandleMoveWorldportAckOpcode()
     // resummon pet
     GetPlayer()->ResummonPetTemporaryUnSummonedIfAny();
 
-    //lets process all delayed operations on successful teleport
+    // lets process all delayed operations on successful teleport
     GetPlayer()->ProcessDelayedOperations();
+
+    // Ensure loading flag is cleared before refreshing visibility so stationary players in BGs see each other immediately
+    m_playerLoading = false;
+    GetPlayer()->UpdateObjectVisibility(true);
 }
 
 void WorldSession::HandleMoveTeleportAck(WorldPacket& recvPacket)

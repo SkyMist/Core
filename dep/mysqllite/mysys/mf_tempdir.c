@@ -16,6 +16,10 @@
 #include "mysys_priv.h"
 #include <m_string.h>
 
+#ifndef P_tmpdir
+#define P_tmpdir "C:\\Temp"
+#endif
+
 #if defined(__WIN__)
 #define DELIM ';'
 #else

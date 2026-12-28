@@ -447,33 +447,38 @@ namespace Movement
                 data << moveSpline.effect_start_time;       // added in 3.1
 
             data << moveSpline.timePassed();
-        }
 
-        data << moveSpline.GetId();
+            data << moveSpline.GetId();
 
-        if (!moveSpline.isCyclic())
-        {
-            Vector3 dest = moveSpline.FinalDestination();
-            data << float(dest.x);
-            data << float(dest.y);
-            data << float(dest.z);
-        }
-        else
-        {
-            data << float(0.0f);
-            data << float(0.0f);
-            data << float(0.0f);
+            if (!moveSpline.isCyclic())
+            {
+                Vector3 dest = moveSpline.FinalDestination();
+                data << float(dest.x);
+                data << float(dest.y);
+                data << float(dest.z);
+            }
+            else
+            {
+                data << float(0.0f);
+                data << float(0.0f);
+                data << float(0.0f);
+            }
         }
     }
 
     void PacketBuilder::WriteCreateGuid(MoveSpline const& moveSpline, ByteBuffer& data)
     {
+        if (!moveSpline.Initialized() || moveSpline.Finalized())
+            return;
+
         if ((moveSpline.splineflags & MoveSplineFlag::Mask_Final_Facing) == MoveSplineFlag::Final_Target)
         {
             ObjectGuid facingGuid = moveSpline.facing.target;
 
             uint8 bitOrder[8] = { 6, 7, 3, 0, 5, 1, 4, 2 };
             data.WriteBitInOrder(facingGuid, bitOrder);
+
+            data.FlushBits();
 
             uint8 byteOrder[8] = { 4, 2, 5, 6, 0, 7, 1, 3 };
             data.WriteBytesSeq(facingGuid, byteOrder);

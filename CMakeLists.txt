@@ -8,12 +8,11 @@
 # WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 # implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
+# CMake policies (can not be handled elsewhere)
+cmake_minimum_required(VERSION 3.5)
+
 # Set projectname (must be done AFTER setting configurationtypes)
 project(SkyMistCore)
-
-# CMake policies (can not be handled elsewhere)
-cmake_minimum_required(VERSION 2.6)
-cmake_policy(SET CMP0005 OLD)
 
 # Set RPATH-handing (CMake parameters)
 set(CMAKE_SKIP_BUILD_RPATH 0)

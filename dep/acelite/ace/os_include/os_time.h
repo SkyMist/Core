@@ -53,7 +53,9 @@ using std::timezone;
 using std::difftime;
 # endif /* ACE_USES_STD_NAMESPACE_FOR_STDC_LIB */
 
-# if !defined (ACE_HAS_POSIX_TIME)
+# if defined(_MSC_VER) && _MSC_VER >= 1900
+typedef struct timespec timespec_t;
+# elif !defined (ACE_HAS_POSIX_TIME)
 // Definition per POSIX.
 typedef struct timespec
 {

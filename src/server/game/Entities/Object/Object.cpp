@@ -1094,7 +1094,12 @@ bool WorldObject::canSeeOrDetect(WorldObject const* obj, bool ignoreStealth, boo
         {
             if (Player const* objPlayer = obj->ToPlayer())
             {
-                if (thisPlayer->GetTeam() != objPlayer->GetTeam() || !thisPlayer->IsGroupVisibleFor(objPlayer))
+                if (thisPlayer->InBattleground() && objPlayer->InBattleground())
+                {
+                    if (thisPlayer->GetBGTeam() != objPlayer->GetBGTeam())
+                        return false;
+                }
+                else if ((thisPlayer->GetTeam() != objPlayer->GetTeam()) || !thisPlayer->IsGroupVisibleFor(objPlayer))
                     return false;
             }
             else

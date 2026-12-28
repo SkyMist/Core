@@ -25816,8 +25816,9 @@ void Player::UpdateVisibilityOf(WorldObject* target)
     {
         if (canSeeOrDetect(target, false, true))
         {
-            //if (target->isType(TYPEMASK_UNIT) && ((Unit*)target)->m_Vehicle)
-            //    UpdateVisibilityOf(((Unit*)target)->m_Vehicle);
+            if (target->isType(TYPEMASK_UNIT))
+                if (Unit* vehicle = ((Unit*)target)->GetVehicleBase())
+                    UpdateVisibilityOf(vehicle);
 
             target->SendUpdateToPlayer(this);
 
@@ -25913,8 +25914,9 @@ void Player::UpdateVisibilityOf(T* target, UpdateData& data, std::set<Unit*>& vi
     {
         if (canSeeOrDetect(target, false, true))
         {
-            //if (target->isType(TYPEMASK_UNIT) && ((Unit*)target)->m_Vehicle)
-            //    UpdateVisibilityOf(((Unit*)target)->m_Vehicle, data, visibleNow);
+            if (target->isType(TYPEMASK_UNIT))
+                if (Unit* vehicle = ((Unit*)target)->GetVehicleBase())
+                    UpdateVisibilityOf(vehicle, data, visibleNow);
 
             target->BuildCreateUpdateBlockForPlayer(&data, this);
             UpdateVisibilityOf_helper(m_clientGUIDs, target, visibleNow);
@@ -27599,6 +27601,8 @@ void Player::SetBattlegroundOrBattlefieldRaid(Group* group, int8 subgroup)
     m_group.unlink();
     m_group.link(group, this);
     m_group.setSubGroup((uint8)subgroup);
+
+    UpdateObjectVisibility(false);
 }
 
 void Player::RemoveFromBattlegroundOrBattlefieldRaid()
@@ -27611,6 +27615,8 @@ void Player::RemoveFromBattlegroundOrBattlefieldRaid()
         m_group.setSubGroup(GetOriginalSubGroup());
     }
     SetOriginalGroup(NULL);
+
+    UpdateObjectVisibility(false);
 }
 
 void Player::SetOriginalGroup(Group* group, int8 subgroup)
