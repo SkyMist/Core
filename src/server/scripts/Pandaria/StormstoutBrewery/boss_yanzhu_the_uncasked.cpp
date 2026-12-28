@@ -582,7 +582,7 @@ class npc_uncle_gao : public CreatureScript
 
                         case EVENT_UNCLE_GAO_INTRO_8:
                             for (uint8 i = 11; i < 15; i++)
-                                me->SummonCreature(RandomAleAbility == ABILITY_WALL_OF_SUDS ? NPC_SUDSY_BREW_ALEMENTAL : NPC_FIZZY_BREW_ALEMENTAL, AddWavesPositions[i], TEMPSUMMON_MANUAL_DESPAWN);
+                                me->SummonCreature(RandomWheatAbility == ABILITY_WALL_OF_SUDS ? NPC_SUDSY_BREW_ALEMENTAL : NPC_FIZZY_BREW_ALEMENTAL, AddWavesPositions[i], TEMPSUMMON_MANUAL_DESPAWN);
                             break;
 
                             // -- Third wave summoned.
@@ -597,9 +597,9 @@ class npc_uncle_gao : public CreatureScript
                                 {
                                     for (auto cauldron: cauldronList)
                                     {
-                                        if (cauldron = cauldronList.front())
+                                        if (cauldron == cauldronList.front())
                                             cauldron->CastSpell(mid, SPELL_BREW_FINALE_DARK, false);
-                                        else if (cauldron = cauldronList.back())
+                                        else if (cauldron == cauldronList.back())
                                             cauldron->CastSpell(mid, SPELL_BREW_FINALE_WHEAT, false);
                                         else
                                             cauldron->CastSpell(mid, SPELL_BREW_FINALE_MED, false);
@@ -784,16 +784,25 @@ class boss_yan_zhu_the_uncasked : public CreatureScript
 
             void IsSummonedBy(Unit* summoner)
             {
-                uncleGao = summoner->ToCreature();
+                uncleGao = summoner ? summoner->ToCreature() : me->FindNearestCreature(NPC_UNCLE_GAO, 100.0f, true);
 
                 events.Reset();
                 summons.DespawnAll();
 
                 sudWallsCasts = 0;
 
-                BossStoutAbility = CAST_AI(npc_uncle_gao::npc_uncle_gao_AI, uncleGao->AI())->RandomStoutAbility;
-                BossAleAbility   = CAST_AI(npc_uncle_gao::npc_uncle_gao_AI, uncleGao->AI())->RandomAleAbility;
-                BossWheatAbility = CAST_AI(npc_uncle_gao::npc_uncle_gao_AI, uncleGao->AI())->RandomWheatAbility;
+                if (uncleGao && uncleGao->AI())
+                {
+                    BossStoutAbility = CAST_AI(npc_uncle_gao::npc_uncle_gao_AI, uncleGao->AI())->RandomStoutAbility;
+                    BossAleAbility   = CAST_AI(npc_uncle_gao::npc_uncle_gao_AI, uncleGao->AI())->RandomAleAbility;
+                    BossWheatAbility = CAST_AI(npc_uncle_gao::npc_uncle_gao_AI, uncleGao->AI())->RandomWheatAbility;
+                }
+                else
+                {
+                    BossStoutAbility = RAND(ABILITY_BLOAT, ABILITY_BLACKOUT_BREW);
+                    BossAleAbility   = RAND(ABILITY_BUBBLE_SHIELD, ABILITY_YEASTY_BREW_ELEMENTALS);
+                    BossWheatAbility = RAND(ABILITY_CARBONATION, ABILITY_WALL_OF_SUDS);
+                }
 
                 // Bremastery: Stout.
                 if (BossStoutAbility == ABILITY_BLOAT)
@@ -867,7 +876,8 @@ class boss_yan_zhu_the_uncasked : public CreatureScript
                         instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_SUDSY);
                 }
 
-                uncleGao->AI()->DoAction(ACTION_EVADE);
+                if (uncleGao && uncleGao->AI())
+                    uncleGao->AI()->DoAction(ACTION_EVADE);
             }
 
             void JustDied(Unit* /*killer*/)
@@ -890,7 +900,8 @@ class boss_yan_zhu_the_uncasked : public CreatureScript
                         instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_SUDSY);
                 }
 
-                uncleGao->AI()->DoAction(ACTION_START_OUTRO);
+                if (uncleGao && uncleGao->AI())
+                    uncleGao->AI()->DoAction(ACTION_START_OUTRO);
 
                 _JustDied();
             }
@@ -1034,7 +1045,7 @@ class boss_yan_zhu_the_uncasked : public CreatureScript
                 float x = cos(i * teta) * row + me->GetPositionX();
                 float y = sin(teta * i) * row + me->GetPositionY();
 
-                if (summonType = TEMPSUMMON_MANUAL_DESPAWN)
+                if (summonType == TEMPSUMMON_MANUAL_DESPAWN)
                     me->SummonCreature(unitEntry, x, y, me->GetPositionZ() + 2.0f, 0, summonType);
                 else
                     me->SummonCreature(unitEntry, x, y, me->GetPositionZ() + 2.0f, 0, summonType, despawnTimer);

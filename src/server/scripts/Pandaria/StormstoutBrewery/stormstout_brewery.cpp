@@ -382,8 +382,9 @@ class npc_chen_stormstout_entrance : public CreatureScript
                 switch (action)
                 {
                     case ACTION_START_INTRO:
-                        if (Creature* auntie = me->FindNearestCreature(NPC_AUNTIE_STORMSTOUT, 100.0f, true))
-                            auntieStormstout = auntie;
+                        auntieStormstout = me->FindNearestCreature(NPC_AUNTIE_STORMSTOUT, 100.0f, true);
+                        if (!auntieStormstout)
+                            return;
                         introStarted = true;
                         events.ScheduleEvent(EVENT_AUNTIE_ENTRANCE_SAY_1, 1000);
                         break;
@@ -1577,7 +1578,7 @@ class npc_bubbling_brew_alemental : public CreatureScript
 
                         case EVENT_BUBBLE_SHIELD:
                             for (uint8 i = 0; i < 4; i++)
-                                me->SummonCreature(NPC_BUBBLE_SHIELD_TRASH, me->GetPositionX() + frand(3.0f, -3.0f), me->GetPositionX() + frand(3.0f, -3.0f), me->GetPositionZ() + 0.1f, 0, TEMPSUMMON_MANUAL_DESPAWN);
+                                me->SummonCreature(NPC_BUBBLE_SHIELD_TRASH, me->GetPositionX() + frand(-3.0f, 3.0f), me->GetPositionY() + frand(-3.0f, 3.0f), me->GetPositionZ() + 0.1f, 0, TEMPSUMMON_MANUAL_DESPAWN);
                             events.ScheduleEvent(EVENT_BUBBLE_SHIELD, urand(42000, 54000));
                             break;
 

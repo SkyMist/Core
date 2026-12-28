@@ -160,7 +160,8 @@ class instance_stormstout_brewery : public InstanceMapScript
 
             void OnUnitDeath(Unit* killed)
             {
-                if (killed->GetTypeId() == TYPEID_PLAYER) return;
+                if (!killed || (killed->GetTypeId() != TYPEID_UNIT))
+                    return;
 
                 switch(killed->ToCreature()->GetEntry())
                 {
@@ -375,50 +376,50 @@ class instance_stormstout_brewery : public InstanceMapScript
                     {
                         uint32 tmpState;
                         loadStream >> tmpState;
-            
+
                         if (tmpState == IN_PROGRESS || tmpState > SPECIAL)
                             tmpState = NOT_STARTED;
-            
+
                         // Below makes the player on-instance-entry display of bosses killed shit work (SMSG_RAID_INSTANCE_INFO).
                         // Like, say an unbound player joins the party and he tries to enter the dungeon / raid.
                         // This makes sure binding-to-instance-on-entrance confirmation box will properly display bosses defeated / available.
                         SetBossState(i, EncounterState(tmpState));
+                    }
 
-                        // Load killed Hozen counter.
-                        uint32 hozenDead = 0;
-                        loadStream >> hozenDead;
-                        HozenKilled = hozenDead;
+                    // Load killed Hozen counter.
+                    uint32 hozenDead = 0;
+                    loadStream >> hozenDead;
+                    HozenKilled = hozenDead;
 
-                        // Load boss data and spawn them if needed.
-                        bool OokOokToSummon = false;
-                        loadStream >> OokOokToSummon;
-                        OokOokSummoned = OokOokToSummon;
+                    // Load boss data and spawn them if needed.
+                    bool OokOokToSummon = false;
+                    loadStream >> OokOokToSummon;
+                    OokOokSummoned = OokOokToSummon;
 
-                        bool HoptallusToSummon = false;
-                        loadStream >> HoptallusToSummon;
-                        HoptallusSummoned = HoptallusToSummon;
+                    bool HoptallusToSummon = false;
+                    loadStream >> HoptallusToSummon;
+                    HoptallusSummoned = HoptallusToSummon;
 
-                        bool YanzhuToSummon = false;
-                        loadStream >> YanzhuToSummon;
-                        YanzhuSummoned = YanzhuToSummon;
+                    bool YanzhuToSummon = false;
+                    loadStream >> YanzhuToSummon;
+                    YanzhuSummoned = YanzhuToSummon;
 
-                        if (OokOokToSummon == true && (!uiOokOok || !instance->GetCreature(uiOokOok)) && GetData(DATA_OOKOOK_EVENT) != DONE)
-                        {
-                            instance->SummonCreature(BOSS_OOKOOK, ookOokSummonPosition);
-                            OokOokToSummon = false;
-                        }
+                    if (OokOokToSummon == true && (!uiOokOok || !instance->GetCreature(uiOokOok)) && GetData(DATA_OOKOOK_EVENT) != DONE)
+                    {
+                        instance->SummonCreature(BOSS_OOKOOK, ookOokSummonPosition);
+                        OokOokToSummon = false;
+                    }
 
-                        if (HoptallusToSummon == true && (!uiHoptallus || !instance->GetCreature(uiHoptallus)) && GetData(DATA_HOPTALLUS_EVENT) != DONE)
-                        {
-                            instance->SummonCreature(BOSS_HOPTALLUS, HoptallusSummonPosition);
-                            HoptallusToSummon = false;
-                        }
+                    if (HoptallusToSummon == true && (!uiHoptallus || !instance->GetCreature(uiHoptallus)) && GetData(DATA_HOPTALLUS_EVENT) != DONE)
+                    {
+                        instance->SummonCreature(BOSS_HOPTALLUS, HoptallusSummonPosition);
+                        HoptallusToSummon = false;
+                    }
 
-                        if (YanzhuToSummon == true && (!uiYanzhuTheUncasked || !instance->GetCreature(uiYanzhuTheUncasked)) && GetData(DATA_YANZHU_THE_UNCASKED_EVENT) != DONE)
-                        {
-                            instance->SummonCreature(BOSS_YANZHU_THE_UNCASKED, YanzhuSummonPosition);
-                            YanzhuToSummon = false;
-                        }
+                    if (YanzhuToSummon == true && (!uiYanzhuTheUncasked || !instance->GetCreature(uiYanzhuTheUncasked)) && GetData(DATA_YANZHU_THE_UNCASKED_EVENT) != DONE)
+                    {
+                        instance->SummonCreature(BOSS_YANZHU_THE_UNCASKED, YanzhuSummonPosition);
+                        YanzhuToSummon = false;
                     }
                 }
                 else OUT_LOAD_INST_DATA_FAIL;
